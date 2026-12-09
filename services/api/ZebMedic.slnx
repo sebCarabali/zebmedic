@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ZebMedic.Api/ZebMedic.Api.csproj" />
+  <Project Path="ZebMedic.Application/ZebMedic.Application.csproj" />
+  <Project Path="ZebMedic.Domain/ZebMedic.Domain.csproj" />
+  <Project Path="ZebMedic.Infrastructure/ZebMedic.Infrastructure.csproj" />
+  <Project Path="ZebMedic.Tests/ZebMedic.Tests.csproj" />
+</Solution>
