@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: ZebMedic API
+  version: 0.1.0
+  description: Contrato de la API .NET. Contrato inicial de la épica 1 (AD-14); se amplía en la historia 1.4.
+servers:
+  - url: http://localhost:8081
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Estado del servicio
+      responses:
+        '200':
+          description: El servicio responde.

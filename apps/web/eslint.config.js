@@ -6,6 +6,10 @@ const angular = require('angular-eslint');
 
 module.exports = defineConfig([
   {
+    // Código generado desde el contrato OpenAPI (AD-14): no se edita a mano ni se lintea.
+    ignores: ['src/app/api-client/**'],
+  },
+  {
     files: ['**/*.ts'],
     extends: [
       eslint.configs.recommended,

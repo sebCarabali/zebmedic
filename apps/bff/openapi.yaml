@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: ZebMedic BFF
+  version: 0.1.0
+  description: Contrato del BFF que consume la PWA (AD-14). Contrato inicial de la épica 1; se amplía en la historia 1.4.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Estado del BFF
+      responses:
+        '200':
+          description: El BFF responde.
