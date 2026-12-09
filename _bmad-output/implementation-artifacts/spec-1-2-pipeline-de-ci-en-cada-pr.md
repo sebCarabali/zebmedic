@@ -81,3 +81,32 @@ El contrato mínimo cubre solo `GET /health`. El cambio que lo amplía, con esta
 
 **Manual checks (si no hay CLI):**
 - En un PR de prueba, confirmar que los cinco jobs aparecen y que un mensaje de commit inválido bloquea el PR.
+
+### Review Findings
+
+Revisión de código del rango `8bc65ad..50f4f8a` (2026-12-09). Revisores: ciego, casos límite, brechas de verificación y auditor de aceptación.
+
+- [ ] [Review][Decision] Cliente de la PWA incluido aunque la tarea figura como bloqueada (falta Java) — procedencia no verificable; AD-14 prohíbe escribirlo a mano. Opciones: regenerar con Java 21 y confirmar que coincide, o actualizar el spec y documentar la excepción. [apps/web/src/app/api-client/]
+- [ ] [Review][Decision] Quitar npm de `bff.Dockerfile` — la justificación (CVE de `tar` sin fix) contradice `ignore-unfixed: true`, y el cambio no tiene prueba en ejecución (la imagen no se arranca en CI). Opciones: revertir el cambio, o mantenerlo con un paso que arranque la imagen y pruebe `/health`. [docker/bff.Dockerfile:21]
+- [ ] [Review][Decision] Reporte de pruebas de la PWA ausente (AC 2 exige el nombre de la prueba en el PR) — el spec lo deja pendiente. Opciones: completarlo en esta historia (requiere elegir cómo sacar JUnit de `ng test`), o diferirlo a una historia posterior. [.github/workflows/ci.yml:115]
+- [ ] [Review][Decision] `apps/web/eslint.config.js` excluye `src/app/api-client/**` del lint; el spec no lo autoriza. Opciones: quitar la exclusión, o documentar por qué se mantiene. [apps/web/eslint.config.js:10]
+- [x] [Review][Patch] Imágenes etiquetadas `:ci` sin el SHA del commit (AC 4) — corregido: cada build añade también `:${{ github.sha }}` [.github/workflows/ci.yml:124-129]
+- [x] [Review][Patch] Chequeo de sincronía del cliente ignora archivos sin rastrear — corregido: falla si `git status --porcelain --untracked-files=all` no está vacío [.github/workflows/ci.yml:34]
+- [x] [Review][Patch] Permisos `checks`/`pull-requests` aplicados a todo el workflow — corregido: nivel de workflow solo `contents: read`; `checks` y `pull-requests` en los jobs `api` y `bff` [.github/workflows/ci.yml:11-14]
+- [x] [Review][Defer] Job BFF ejecuta `npm test` pero nunca la suite e2e (`apps/bff/test/health.e2e-spec.ts`) — pre-existente en la configuración de Vitest; `/health` sí está cubierto por la prueba unitaria. [apps/bff/package.json] — deferred: pre-existing
+- [x] [Review][Defer] Contrato de aprobación de AD-14 sin registro de aprobación humana — proceso, fuera del código. — deferred: depende del responsable del proyecto
+- [x] [Review][Defer] `openapi-templates/typescript-fetch/runtime.mustache` es una copia completa de 625 líneas, sin versión upstream registrada — mantenimiento futuro. — deferred: mantenimiento, no bloquea
+- [x] [Review][Defer] Estado del spec (`ready-for-dev`) y `sprint-status.yaml` (`backlog`) sin sincronizar con la implementación — se actualiza al cerrar la revisión. — deferred: pendiente de sincronizar
+
+**Rechazados**
+- `false`: reportes de prueba dependen del directorio de trabajo — el job API usa `services/api` como `working-directory` para `run`, y el reporter usa ruta desde la raíz del repo (`services/api/TestResults/*.trx`), que coincide. El job BFF usa la misma lógica con `apps/bff/test-results/junit.xml`. Verificado en `ci.yml`.
+- `false`: `CLAUDE.md` dice que `apps/bff/` y `apps/web/` no existen — no aparece esa frase en el commit `50f4f8a`.
+- `low`: `basePath` por defecto `localhost:3000` en el cliente generado — el cliente no tiene consumidores fuera de su carpeta; corregirlo requiere cambiar el generador.
+- `low`: nombre de archivo solo con espacios en la descarga de blobs — código generado sin consumidores.
+- `low`: fecha de consulta con desfase de un día por zona horaria — no existen parámetros de fecha hoy; riesgo futuro.
+- `low`: `if: always()` en los reportes genera ruido si falla antes de escribir el archivo — cosmético.
+- `low`: versiones de acciones sin SHA ni confirmación `[ASSUMPTION]` — el spec pide confirmarlas, pero no es un defecto de ejecución.
+- `low`: Spectral reporta advertencias de metadatos — no bloquea CI.
+- `low`: job `contracts` sin `setup-java` — el runner `ubuntu-24.04` trae Java; no verificado en este entorno.
+- `low`: comentarios y documentación generada en inglés — convención menor, sin impacto funcional.
+- Hallazgos sobre "verificado" sin evidencia en el diff — informativos, no son defectos del código.
