@@ -29,14 +29,14 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 12-08-2026 20:30
-last_updated: 12-08-2026 20:30
+last_updated: 12-08-2026 22:00
 project: ZebMedic
 project_key: NOKEY
 tracking_system: file-system
 story_location: _bmad-output/implementation-artifacts
 development_status:
-  epic-1: backlog
-  1-1-configurar-el-repositorio-los-tres-proyectos-y-gitflow: backlog
+  epic-1: in-progress
+  1-1-configurar-el-repositorio-los-tres-proyectos-y-gitflow: review
   1-2-pipeline-de-ci-en-cada-pr: backlog
   1-3-desplegar-automáticamente-a-staging-desde-develop: backlog
   1-4-aprobar-el-contrato-openapi-y-generar-el-cliente-typescript: backlog
