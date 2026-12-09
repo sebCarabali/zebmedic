@@ -17,11 +17,11 @@ The authoritative commands are in `.github/workflows/ci.yml`.
 - Style check (CI enforces it): `dotnet format --verify-no-changes`
 
 **BFF (NestJS, `apps/bff/`, Node 24)**
-- `npm ci`, `npm run lint`, `npm test -- --ci`, `npm run build`
-- No single-test command is defined yet; check `package.json` scripts once the project exists.
+- `npm ci`, `npm run lint`, `npm test`, `npm run build`
+- Vitest runs unit tests (`*.spec.ts`); `npm run test:e2e` runs the e2e suite in `test/`.
 
 **PWA (Angular, `apps/web/`, Node 24)**
-- Tests run in Karma/ChromeHeadless: `npm test -- --watch=false --browsers=ChromeHeadless`
+- Tests run with Vitest: `npm test`
 - Production build: `npm run build -- --configuration production`
 - Lint: `npm run lint`
 

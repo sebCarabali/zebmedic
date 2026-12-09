@@ -1,0 +1,10 @@
+# Contexto de build: raíz del repositorio. Evita copiar artefactos locales
+# (en especial node_modules de Windows) dentro de las imágenes Linux.
+.git
+**/node_modules
+**/dist
+**/.angular
+**/bin
+**/obj
+**/.vs
+**/.vscode

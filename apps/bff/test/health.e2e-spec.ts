@@ -21,6 +21,6 @@ describe('GET /health (e2e)', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    await app?.close();
   });
 });

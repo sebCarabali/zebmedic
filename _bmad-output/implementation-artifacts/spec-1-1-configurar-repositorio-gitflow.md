@@ -2,7 +2,7 @@
 title: 'Historia 1.1: Configurar el repositorio, los tres proyectos y GitFlow'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: '483973d773201840e069518c3c2222d2a3efa430'
@@ -68,6 +68,25 @@ context: ['{project-root}/CONTRIBUTING.md', '{project-root}/_bmad-output/plannin
 - Given un commit que no sigue Conventional Commits, when se abre un PR, then la validación lo rechaza e indica el formato esperado.
 - Given `main` protegida, when alguien hace push directo, then GitHub lo rechaza.
 - Given el dominio de la API, when se ejecuta la prueba de arquitectura, then falla si `ZebMedic.Domain` referencia infraestructura.
+
+### Review Findings
+
+Revisión `bmad-code-review` sobre `483973d...HEAD` (capas: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor).
+
+- [x] [Review][Decision] `@nestjs/mau` y el script `deploy` sin justificar en la BFF — `apps/bff/package.json:11,33`. Resuelto: **eliminar**. Se quitaron `@nestjs/mau` (con sus dependencias transitivas del lockfile) y el script `deploy`.
+- [x] [Review][Decision] Los pasos de test de CI se desvían de una restricción de la spec — `.github/workflows/ci.yml:80,98`. Resuelto: **aprobado**. Se mantiene el cambio a `npm test`, documentado en Implementation Notes.
+- [x] [Review][Defer] `develop` sin protección — CONTRIBUTING.md exige que nadie haga push directo a `main` ni a `develop`, y el comando de protección solo cubre `main`. Resuelto: **fuera de la historia**. Motivo: la protección de ramas es una acción del responsable del repositorio fuera del alcance de la 1.1 y debe quedar registrada en `deferred-work.md`. Pendiente antes de integrar nada en `develop`.
+- [x] [Review][Patch] `GET /health` de la BFF no lo ejecuta la CI — la prueba HTTP está en `apps/bff/test/health.e2e-spec.ts:19-21`, que `vitest.config.ts` no incluye y `npm test` no ejecuta. Mover la aserción HTTP a un `*.spec.ts` (supertest ya es dependencia) [apps/bff/src/health.controller.spec.ts:15-17]
+- [x] [Review][Patch] Entrada de depuración "ng test" apunta a Karma — `apps/web/.vscode/launch.json:17` usa `localhost:9876`, que ya no sirve el runner de Vitest. Eliminar la entrada.
+- [x] [Review][Patch] `afterEach` sin guarda enmascara fallos de `beforeEach` — `apps/bff/test/health.e2e-spec.ts:23-25`. Usar `app?.close()`.
+- [x] [Review][Patch] Idioma y título de la PWA — `apps/web/src/index.html:2` tiene `lang="en"` y `<title>Web</title>`; el producto es en español y se llama ZebMedic. Corregir ambos.
+- [x] [Review][Patch] Falta `strict` en la PWA — `apps/web/tsconfig.json` no tiene `"strict": true`; la BFF sí. Añadirlo y verificar que `npm run build` siga pasando.
+- [x] [Review][Patch] Falta `.env.example` — CONTRIBUTING.md y CLAUDE.md piden un `.env.example` con valores ficticios, y el README pide crear un `.env` sin plantilla. Crear el archivo con `DB_PASSWORD` y `OAUTH_GOOGLE_CLIENT_ID` de ejemplo.
+- [x] [Review][Defer] Job "Contratos OpenAPI" llama a `services/api/openapi.yaml` y `apps/bff/openapi.yaml`, que no existen — `.github/workflows/ci.yml:26,30`. Severidad alta: el job falla en todo PR. Pre-existente: el job ya está en `483973d`, no lo añade este cambio. Crear los contratos (AD-14) o condicionar el job es una decisión de la historia 1.2 — deferred: pre-existente.
+- [x] [Review][Defer] Commitlint puede no resolver `config-conventional` en CI — `.github/workflows/commitlint.yml` usa `npx -p` y `.commitlintrc.json` hace `extends` desde el repo, y ningún `package.json` declara el preset. Severidad media, sin verificar. Deferred: se confirma abriendo un PR de prueba con un mensaje que no cumple el formato y comprobando que el job falla.
+- [x] [Review][Defer] Agente de contexto desactualizado — `CLAUDE.md` dice que `services/api`, `apps/bff` y `apps/web` "no existen todavía", y `apps/bff/AGENTS.md` cataloga unos 30 paquetes de Nest no aprobados. Deferred: las correcciones tocan archivos de contexto de agentes, así que las decide una persona.
+
+**Rechazados (resumen):** `.dockerignore` sin `.env`/`secrets/` (falso: ningún Dockerfile hace `COPY . .`); `afterEach` "sin guarda" de la prueba de dominio y nombres de ensamblado (falso o sin daño práctico); `PORT` con `||` y `bootstrap` sin `catch` (Node ya sale con error); `--watch=false` eliminado en la PWA (no verificable, bajo); plantilla por defecto de `app.html` (reemplazarla excede una corrección directa); `AllowedHosts: "*"`, `launchBrowser` en la API y forma distinta de `/health` (bajo; la forma pertenece al contrato de la historia 1.4); engines, `.nvmrc`, `global.json` y formato de Prettier (bajo); patrones sin entrada en memlog (bajo); CODEOWNERS, plantilla de PR y SECURITY.md (no los pide la spec); checkbox de protección de `main` marcado `[x]` (la corrección edita la spec revisada, se rechaza por regla; corregirlo a mano).
 
 ## Implementation Notes
 
