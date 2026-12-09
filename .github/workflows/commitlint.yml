@@ -1,0 +1,29 @@
+# Valida que los commits de un PR sigan Conventional Commits (CONTRIBUTING.md).
+name: Commitlint
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    name: Conventional Commits
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validar mensajes de commit del PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: >-
+          npx --yes -p @commitlint/cli@21 -p @commitlint/config-conventional@21
+          commitlint --config .commitlintrc.json
+          --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
