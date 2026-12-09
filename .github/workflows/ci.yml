@@ -77,7 +77,7 @@ jobs:
           cache-dependency-path: apps/bff/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm test -- --ci
+      - run: npm test
       - run: npm run build
 
   web:
