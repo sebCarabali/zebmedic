@@ -1,0 +1,128 @@
+/* Mockups ZebMedic Vitals — tokens de DESIGN.md (Fast path, [ASSUMPTION]) */
+:root {
+  --surface-base: #F7F9FA;
+  --surface-raised: #FFFFFF;
+  --ink-primary: #1B2A33;
+  --ink-secondary: #4A5A63;
+  --ink-disabled: #8A979E;
+  --primary: #0B6E74;
+  --primary-on: #FFFFFF;
+  --border-hairline: #D9E1E5;
+  --status-attention: #7A4A00;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-sm: 8px; --r-md: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-base: #11191D;
+    --surface-raised: #1A2429;
+    --ink-primary: #EEF3F5;
+    --ink-secondary: #B3C1C8;
+    --ink-disabled: #6F7F87;
+    --primary: #4FB8BE;
+    --primary-on: #11191D;
+    --border-hairline: #2E3B42;
+    --status-attention: #F2C27B;
+  }
+}
+:root[data-theme="dark"] {
+  --surface-base: #11191D;
+  --surface-raised: #1A2429;
+  --ink-primary: #EEF3F5;
+  --ink-secondary: #B3C1C8;
+  --ink-disabled: #6F7F87;
+  --primary: #4FB8BE;
+  --primary-on: #11191D;
+  --border-hairline: #2E3B42;
+  --status-attention: #F2C27B;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #E9EEF1; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px; color: var(--ink-primary);
+  display: flex; justify-content: center; padding: 16px 0;
+}
+.phone {
+  width: 100%; max-width: 390px; min-height: 760px;
+  background: var(--surface-base); border-radius: 24px;
+  border: 1px solid var(--border-hairline); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.screen-note {
+  font-size: 14px; color: var(--ink-secondary); padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px dashed var(--border-hairline);
+}
+header.top { padding: var(--sp-4); }
+h1 { font-size: 24px; font-weight: 600; margin: 0 0 var(--sp-1); }
+h2 { font-size: 16px; font-weight: 500; color: var(--ink-secondary); margin: 0 0 var(--sp-2); text-transform: none; }
+main { padding: 0 var(--sp-4) var(--sp-4); flex: 1; display: flex; flex-direction: column; gap: var(--sp-4); }
+.card {
+  background: var(--surface-raised); border: 1px solid var(--border-hairline);
+  border-radius: var(--r-md); padding: var(--sp-4);
+}
+.label { font-size: 16px; font-weight: 500; color: var(--ink-secondary); }
+.meta { font-size: 16px; color: var(--ink-secondary); }
+.value { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.btn {
+  min-height: 48px; border-radius: var(--r-sm); border: 1px solid var(--border-hairline);
+  background: var(--surface-raised); color: var(--ink-primary);
+  font: inherit; font-size: 18px; padding: 0 var(--sp-3); cursor: pointer;
+}
+.btn-primary { background: var(--primary); color: var(--primary-on); border-color: var(--primary); width: 100%; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-2); }
+.btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+.status-pending { color: var(--ink-primary); border: 1px solid var(--ink-secondary); border-radius: var(--r-sm); padding: 2px var(--sp-2); font-size: 16px; }
+.status-attention { color: var(--status-attention); font-size: 16px; font-weight: 500; }
+.notice { font-size: 16px; color: var(--ink-secondary); border-top: 1px solid var(--border-hairline); padding-top: var(--sp-3); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); min-height: 48px; border-bottom: 1px solid var(--border-hairline); padding: var(--sp-2) 0; }
+.field { display: flex; flex-direction: column; gap: var(--sp-1); }
+.field input, .field select {
+  font: inherit; font-size: 40px; font-weight: 600; padding: var(--sp-2) var(--sp-3);
+  min-height: 56px; border-radius: var(--r-sm); border: 1px solid var(--border-hairline);
+  background: var(--surface-raised); color: var(--ink-primary); width: 100%;
+}
+.field .unit { font-size: 16px; color: var(--ink-secondary); }
+.field.warn input { border: 2px solid var(--status-attention); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sp-1); }
+.seg span { text-align: center; padding: var(--sp-2); min-height: 48px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-hairline); border-radius: var(--r-sm); font-size: 16px; background: var(--surface-raised); }
+.seg span.on { background: var(--primary); color: var(--primary-on); border-color: var(--primary); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { text-align: left; padding: var(--sp-2) var(--sp-1); border-bottom: 1px solid var(--border-hairline); vertical-align: top; }
+th { color: var(--ink-secondary); font-weight: 500; }
+td.num { font-variant-numeric: tabular-nums; }
+nav.tabs {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid var(--border-hairline); background: var(--surface-raised);
+}
+nav.tabs a {
+  min-height: 56px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--ink-secondary); text-decoration: none; padding: var(--sp-2) 2px; text-align: center;
+}
+nav.tabs a[aria-current="page"] { color: var(--primary); font-weight: 600; }
+.saved { color: var(--primary); font-size: 16px; font-weight: 500; }
+
+/* Pantalla grande: mismas pantallas, más ancho y dos columnas */
+@media (min-width: 768px) {
+  body { padding: 32px 0; }
+  .phone { max-width: 1080px; min-height: 0; border-radius: 24px; }
+  .phone > header.top { padding: var(--sp-5) var(--sp-6) var(--sp-3); }
+  .phone > nav.tabs { position: sticky; bottom: 0; }
+  nav.tabs a { font-size: 16px; min-height: 64px; }
+  main {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5); padding: var(--sp-4) var(--sp-6) var(--sp-6);
+    align-items: start;
+  }
+  main > section, main > .card { min-width: 0; }
+  main > p, main > div, main > .notice,
+  main > section:has(table), main > form { grid-column: 1 / -1; }
+  form { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-5) !important; }
+  form > div:last-child { grid-column: 1 / -1; }
+  .btn-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .field input { font-size: 40px; }
+}
+@media (min-width: 1100px) {
+  .phone { max-width: 1200px; }
+}

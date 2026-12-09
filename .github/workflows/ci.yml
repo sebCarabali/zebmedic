@@ -1,0 +1,119 @@
+# CI — AD-14 (contratos), AD-15 (GitFlow), AD-16 (CI/CD).
+# Se ejecuta en cada Pull Request hacia develop o main, y en cada push a develop.
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contratos OpenAPI
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # Versión de Spectral [ASSUMPTION]: confirmar antes de fijar.
+      - name: Lint de contratos
+        run: npx --yes @stoplight/spectral-cli@6 lint services/api/openapi.yaml apps/bff/openapi.yaml
+      # Verifica que el cliente generado en la PWA coincide con el contrato del BFF (AD-14).
+      - name: Cliente TypeScript sincronizado con el contrato
+        run: |
+          npx --yes @openapitools/openapi-generator-cli@2 generate \
+            -i apps/bff/openapi.yaml -g typescript-fetch -o apps/web/src/app/api-client --skip-validate-spec
+          git diff --exit-code -- apps/web/src/app/api-client
+
+  api:
+    name: API .NET 10
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: zebmedic_test
+          POSTGRES_USER: zebmedic
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U zebmedic -d zebmedic_test"
+          --health-interval 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: services/api
+    env:
+      ConnectionStrings__Test: Host=localhost;Database=zebmedic_test;Username=zebmedic;Password=ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore
+      - run: dotnet build --no-restore --configuration Release -warnaserror
+      - name: Pruebas unitarias y de integración (PostgreSQL 18 como servicio)
+        run: dotnet test --no-build --configuration Release --logger trx
+      - name: Análisis de estilo (SOLID / una clase por archivo)
+        run: dotnet format --verify-no-changes
+
+  bff:
+    name: BFF NestJS
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/bff
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/bff/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --ci
+      - run: npm run build
+
+  web:
+    name: PWA Angular
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --watch=false --browsers=ChromeHeadless
+      - run: npm run build -- --configuration production
+
+  docker:
+    name: Construcción de imágenes (sin publicar)
+    runs-on: ubuntu-24.04
+    needs: [api, bff, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build api
+        run: docker build -f docker/api.Dockerfile -t zebmedic-api:ci .
+      - name: Build bff
+        run: docker build -f docker/bff.Dockerfile -t zebmedic-bff:ci .
+      - name: Build web
+        run: docker build -f docker/web.Dockerfile -t zebmedic-web:ci .
+      - name: Escaneo de vulnerabilidades
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: zebmedic-api:ci
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          ignore-unfixed: true

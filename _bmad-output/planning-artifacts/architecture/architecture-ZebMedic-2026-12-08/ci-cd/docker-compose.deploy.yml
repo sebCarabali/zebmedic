@@ -1,0 +1,32 @@
+# Despliegue en la VM de Oracle Bogotá (AD-16). Las imágenes se referencian por SHA.
+# Variables exportadas por el job de CD: OCIR_REGISTRY, OCIR_NAMESPACE, IMAGE_TAG.
+name: zebmedic
+
+services:
+  api:
+    image: ${OCIR_REGISTRY}/${OCIR_NAMESPACE}/zebmedic-api:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: /opt/zebmedic/api.env          # secretos fuera de Git, en el servidor
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    expose: ["8080"]
+
+  bff:
+    image: ${OCIR_REGISTRY}/${OCIR_NAMESPACE}/zebmedic-bff:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: /opt/zebmedic/bff.env
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [api]
+    expose: ["3000"]
+
+  web:
+    image: ${OCIR_REGISTRY}/${OCIR_NAMESPACE}/zebmedic-web:${IMAGE_TAG}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [bff]
+    ports: ["443:8080"]    # TLS termina en el balanceador o proxy frente a este puerto

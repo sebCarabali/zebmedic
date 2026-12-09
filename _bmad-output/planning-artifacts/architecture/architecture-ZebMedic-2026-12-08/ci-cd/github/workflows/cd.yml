@@ -1,0 +1,83 @@
+# CD — AD-16. Construye imágenes inmutables etiquetadas con el SHA del commit,
+# las publica en Oracle Container Registry (OCIR, región Bogotá) y despliega.
+#   push a develop  -> staging (automático)
+#   tag v*.*.* en main -> prod (requiere aprobación del entorno "production")
+name: CD
+
+on:
+  push:
+    branches: [develop]
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OCIR_REGISTRY: bog.ocir.io            # región Bogotá (sa-bogota-1); verificar el código de tenancy
+  OCIR_NAMESPACE: ${{ vars.OCIR_NAMESPACE }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-push:
+    name: Construir y publicar imágenes
+    runs-on: ubuntu-24.04
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login a OCIR
+        run: echo "${{ secrets.OCIR_AUTH_TOKEN }}" | docker login "$OCIR_REGISTRY" -u "${{ secrets.OCIR_USERNAME }}" --password-stdin
+      - name: Build y push api
+        run: |
+          docker build -f docker/api.Dockerfile -t $OCIR_REGISTRY/$OCIR_NAMESPACE/zebmedic-api:$IMAGE_TAG .
+          docker push $OCIR_REGISTRY/$OCIR_NAMESPACE/zebmedic-api:$IMAGE_TAG
+      - name: Build y push bff
+        run: |
+          docker build -f docker/bff.Dockerfile -t $OCIR_REGISTRY/$OCIR_NAMESPACE/zebmedic-bff:$IMAGE_TAG .
+          docker push $OCIR_REGISTRY/$OCIR_NAMESPACE/zebmedic-bff:$IMAGE_TAG
+      - name: Build y push web
+        run: |
+          docker build -f docker/web.Dockerfile -t $OCIR_REGISTRY/$OCIR_NAMESPACE/zebmedic-web:$IMAGE_TAG .
+          docker push $OCIR_REGISTRY/$OCIR_NAMESPACE/zebmedic-web:$IMAGE_TAG
+
+  deploy:
+    name: Desplegar
+    needs: build-and-push
+    runs-on: ubuntu-24.04
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      # Versiones de acciones [ASSUMPTION]: confirmar antes de fijar.
+      - name: Copiar compose de despliegue al servidor
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: 'ci-cd/docker-compose.deploy.yml'
+          target: '/opt/zebmedic'
+          strip_components: 1
+      - name: Desplegar con las imágenes del SHA
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            cd /opt/zebmedic
+            echo "${{ secrets.OCIR_AUTH_TOKEN }}" | docker login ${{ env.OCIR_REGISTRY }} -u "${{ secrets.OCIR_USERNAME }}" --password-stdin
+            export OCIR_REGISTRY=${{ env.OCIR_REGISTRY }} OCIR_NAMESPACE=${{ vars.OCIR_NAMESPACE }} IMAGE_TAG=${{ github.sha }}
+            docker compose -f docker-compose.deploy.yml pull
+            docker compose -f docker-compose.deploy.yml up -d --remove-orphans
+            docker image prune -f
+      - name: Verificar salud
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "https://${{ vars.PUBLIC_HOST }}/health" > /dev/null; then echo "OK"; exit 0; fi
+            sleep 10
+          done
+          echo "Health check falló"; exit 1

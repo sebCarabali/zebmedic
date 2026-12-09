@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Resumen de consulta</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+  <div class="screen-note">Mockup 3 de 3 · Resumen de consulta (UJ-1, Ana). Muestra la tabla y el estado sin datos (FR-17, FR-19). Borrador, [ASSUMPTION].</div>
+
+  <header class="top">
+    <h1>Resumen de consulta</h1>
+    <h2>Período: 24 nov – 8 dic</h2>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="label" style="margin-bottom:var(--sp-2);">Promedios del período</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3);">
+        <div>
+          <div class="value" style="font-size:32px;">131 / 84</div>
+          <div class="meta">Presión (mmHg)</div>
+        </div>
+        <div>
+          <div class="value" style="font-size:32px;">74</div>
+          <div class="meta">Frecuencia (lpm)</div>
+        </div>
+      </div>
+      <div class="meta" style="margin-top:var(--sp-2);">Mín / máx: 118/76 – 148/92 · 66 – 82 lpm. Valores descriptivos, no clasificación clínica.</div>
+    </section>
+
+    <section>
+      <div class="label" style="margin-bottom:var(--sp-2);">Mediciones</div>
+      <div class="card" style="padding:var(--sp-2) var(--sp-3);">
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th>Valores</th><th>Contexto</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>8 dic 7:45</td><td class="num">128/82 · 72</td><td>Izq. · sentada · antes de medicación</td></tr>
+            <tr><td>7 dic 7:40</td><td class="num">134/86 · 75</td><td>Izq. · sentada · antes de medicación</td></tr>
+            <tr><td>6 dic 8:05</td><td class="num">129/80 · 70</td><td>Izq. · sentada · no indicado</td></tr>
+            <tr><td>5 dic 7:50</td><td class="num">138/88 · 79 <span class="meta">(valor confirmado)</span></td><td>Izq. · sentada · después de medicación</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <div class="label" style="margin-bottom:var(--sp-2);">Adherencia por plan</div>
+      <div class="card">
+        <div class="row" style="border-bottom:none;">
+          <div>
+            <div style="font-weight:600;">Antihipertensivo 10 mg</div>
+            <div class="meta">Tomadas 12 de 14 programadas</div>
+          </div>
+          <span class="value" style="font-size:24px;">86 %</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="label" style="margin-bottom:var(--sp-2);">Próxima cita</div>
+      <div class="card"><div>Cardiología · jueves 10 dic · 9:30 a. m.</div></div>
+    </section>
+
+    <div style="display:grid; gap:var(--sp-2);">
+      <button class="btn btn-primary" type="button">Exportar a PDF</button>
+      <button class="btn" type="button">Imprimir</button>
+    </div>
+
+    <p class="notice">Este resumen organiza tus datos para la consulta. No incluye interpretación clínica ni recomendaciones.</p>
+
+    <section style="margin-top:var(--sp-4);">
+      <div class="label" style="margin-bottom:var(--sp-2);">Estado sin datos (mismo período en otra cuenta)</div>
+      <div class="card">
+        <div>Sin mediciones en este período.</div>
+        <div class="meta" style="margin-top:var(--sp-2);">No se muestran promedios.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Principal">
+    <a href="hoy.html">Hoy</a>
+    <a href="medir.html">Medir</a>
+    <a href="#">Citas</a>
+    <a href="#">Medicación</a>
+    <a href="#" aria-current="page">Historial</a>
+  </nav>
+</div>
+</body>
+</html>

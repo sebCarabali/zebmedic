@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Medir</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+  <div class="screen-note">Mockup 2 de 3 · Medir · Estado de valor fuera de rango (FR-12). Borrador, [ASSUMPTION].</div>
+
+  <header class="top">
+    <h1>Registrar medición</h1>
+    <h2>Ingresa los valores tal como aparecen en tu equipo.</h2>
+  </header>
+
+  <main>
+    <form onsubmit="return false;" style="display:flex; flex-direction:column; gap:var(--sp-4);">
+      <div class="field warn">
+        <label class="label" for="sis">Presión sistólica</label>
+        <input id="sis" inputmode="numeric" value="165" aria-describedby="sis-aviso">
+        <span class="unit">mmHg</span>
+        <span id="sis-aviso" class="status-attention">Fuera del rango de captura (70–250). ¿Confirmas el valor?</span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="dia">Presión diastólica</label>
+        <input id="dia" inputmode="numeric" value="95">
+        <span class="unit">mmHg</span>
+      </div>
+
+      <div class="field">
+        <label class="label" for="fc">Frecuencia cardíaca</label>
+        <input id="fc" inputmode="numeric" value="78">
+        <span class="unit">lpm</span>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:var(--sp-1);">Brazo</div>
+        <div class="seg" role="radiogroup" aria-label="Brazo">
+          <span class="on" role="radio" aria-checked="true">Izquierdo</span>
+          <span role="radio" aria-checked="false">Derecho</span>
+          <span role="radio" aria-checked="false">No indicado</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:var(--sp-1);">Postura</div>
+        <div class="seg" role="radiogroup" aria-label="Postura">
+          <span class="on" role="radio" aria-checked="true">Sentado</span>
+          <span role="radio" aria-checked="false">Acostado</span>
+          <span role="radio" aria-checked="false">De pie</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:var(--sp-1);">Contexto</div>
+        <div class="seg" role="radiogroup" aria-label="Contexto">
+          <span role="radio" aria-checked="false">Antes de medicación</span>
+          <span role="radio" aria-checked="false">Después de medicación</span>
+          <span class="on" role="radio" aria-checked="true">No indicado</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="cuando">Fecha y hora</label>
+        <input id="cuando" value="08/12 · 7:45 a. m." style="font-size:18px; font-weight:400;">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2);">
+        <button class="btn" type="button">Corregir</button>
+        <button class="btn btn-primary" type="button">Confirmar y guardar</button>
+      </div>
+    </form>
+
+    <p class="notice">Los valores registrados no sustituyen una evaluación médica.</p>
+    <p class="meta">Se guarda en este dispositivo aunque no haya conexión.</p>
+  </main>
+
+  <nav class="tabs" aria-label="Principal">
+    <a href="hoy.html">Hoy</a>
+    <a href="#" aria-current="page">Medir</a>
+    <a href="#">Citas</a>
+    <a href="#">Medicación</a>
+    <a href="resumen.html">Historial</a>
+  </nav>
+</div>
+</body>
+</html>

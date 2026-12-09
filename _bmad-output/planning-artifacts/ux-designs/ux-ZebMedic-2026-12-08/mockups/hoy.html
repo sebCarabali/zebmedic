@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Hoy</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="phone">
+  <div class="screen-note">Mockup 1 de 3 · Hoy · Flujo UJ-2 (Luis, sin conexión) y UJ-3 (próxima cita). Borrador, [ASSUMPTION].</div>
+
+  <header class="top">
+    <h1>Hoy</h1>
+    <h2>Martes 8 de diciembre</h2>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="cita">
+      <div class="label" id="cita">Próxima cita</div>
+      <div style="font-size:18px; font-weight:600; margin:var(--sp-1) 0;">Cardiología — Dr. Ramírez</div>
+      <div class="meta">Jueves 10 dic · 9:30 a. m. · Telemedicina</div>
+      <div class="meta" style="margin-top:var(--sp-2);">Nota: llevar últimas 3 mediciones</div>
+    </section>
+
+    <section aria-labelledby="tomas">
+      <div class="label" id="tomas" style="margin-bottom:var(--sp-2);">Tomas de hoy</div>
+      <div class="card">
+        <div class="row" style="border-bottom:none; padding-top:0;">
+          <div>
+            <div style="font-weight:600;">Antihipertensivo 10 mg</div>
+            <div class="meta">8:00 a. m. · 1 tableta</div>
+          </div>
+          <span class="status-pending">Pendiente</span>
+        </div>
+        <div class="btn-row" role="group" aria-label="Registrar toma de 8:00 a. m.">
+          <button class="btn" aria-pressed="false">Tomada</button>
+          <button class="btn" aria-pressed="false">Omitida</button>
+          <button class="btn" aria-pressed="false">Pospuesta</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="medir-cta">
+      <button class="btn btn-primary" id="medir-cta">Medir presión y pulso</button>
+    </section>
+
+    <section aria-labelledby="pend">
+      <div class="label" id="pend" style="margin-bottom:var(--sp-2);">Registros recientes</div>
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-weight:600;">Presión 128 / 82 · 72 lpm</div>
+            <div class="meta">7:45 a. m. · Brazo izquierdo · Sentado</div>
+          </div>
+          <span class="status-pending">Pendiente de sincronizar</span>
+        </div>
+        <div class="row" style="border-bottom:none;">
+          <div>
+            <div style="font-weight:600;">Toma de ayer: Tomada</div>
+            <div class="meta">8:02 a. m.</div>
+          </div>
+          <span class="saved">Guardado.</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="notice">Los valores registrados no sustituyen una evaluación médica.</p>
+  </main>
+
+  <nav class="tabs" aria-label="Principal">
+    <a href="#" aria-current="page">Hoy</a>
+    <a href="medir.html">Medir</a>
+    <a href="#">Citas</a>
+    <a href="#">Medicación</a>
+    <a href="resumen.html">Historial</a>
+  </nav>
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created, ready for development
+#   - in-progress: Developer actively working on implementation
+#   - review: Implementation complete, ready for review
+#   - done: Story completed
+
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+# Action Item Status:
+#   - open: Committed during a retrospective, not yet addressed
+#   - in-progress: Actively being worked on
+#   - done: Completed
+
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when its first story starts (via build's sprint sync)
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates the next story after the previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+# - Retrospective appends its action items to action_items; the status view surfaces open ones
+generated: 12-08-2026 20:30
+last_updated: 12-08-2026 20:30
+project: ZebMedic
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+development_status:
+  epic-1: backlog
+  1-1-configurar-el-repositorio-los-tres-proyectos-y-gitflow: backlog
+  1-2-pipeline-de-ci-en-cada-pr: backlog
+  1-3-desplegar-automáticamente-a-staging-desde-develop: backlog
+  1-4-aprobar-el-contrato-openapi-y-generar-el-cliente-typescript: backlog
+  1-5-iniciar-sesión-con-google: backlog
+  1-6-iniciar-sesión-con-email-y-contraseña: backlog
+  1-7-vincular-cuenta-de-email-con-google: backlog
+  1-8-mantener-la-sesión-segura: backlog
+  1-9-aislar-los-datos-de-cada-usuario: backlog
+  1-10-instalar-la-pwa-en-el-teléfono: backlog
+  1-11-barra-inferior-de-cinco-destinos: backlog
+  1-12-tokens-de-diseño-y-modo-oscuro: backlog
+  1-13-diseño-responsive-para-teléfono-tableta-y-escritorio: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-guardar-registros-en-el-dispositivo-sin-conexión: backlog
+  2-2-identificadores-únicos-generados-en-el-dispositivo: backlog
+  2-3-sincronizar-al-recuperar-la-conexión: backlog
+  2-4-resolver-ediciones-en-conflicto: backlog
+  2-5-registrar-la-auditoría-de-cada-cambio: backlog
+  2-6-borrar-registros-y-eliminarlos-para-siempre-a-mi-elección: backlog
+  2-7-mostrar-el-estado-de-guardado-y-de-sincronización: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-aprobar-el-contrato-openapi-de-citas: backlog
+  3-2-crear-una-cita-médica-sin-conexión: backlog
+  3-3-registrar-una-cita-que-ya-pasó: backlog
+  3-4-escribir-notas-de-preparación-cifradas: backlog
+  3-5-editar-las-notas-y-mantenerlas-protegidas: backlog
+  3-6-cambiar-el-estado-de-una-cita: backlog
+  3-7-ver-mis-próximas-citas: backlog
+  3-8-ver-el-calendario-mensual-de-mis-citas: backlog
+  3-9-ver-las-citas-de-un-día-y-cambiar-de-vista: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-aprobar-el-contrato-openapi-de-medicación: backlog
+  4-2-crear-un-plan-de-medicamento-sin-conexión: backlog
+  4-3-generar-las-tomas-programadas-según-la-frecuencia: backlog
+  4-4-registrar-una-toma-en-dos-toques-desde-hoy: backlog
+  4-5-reprogramar-una-toma-pospuesta: backlog
+  4-6-ver-el-aviso-de-inventario-bajo: backlog
+  4-7-ver-la-adherencia-del-período: backlog
+  epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-aprobar-el-contrato-openapi-de-mediciones-y-rangos: backlog
+  5-2-registrar-una-medición-completa-sin-conexión: backlog
+  5-3-validar-los-valores-contra-los-rangos-de-plausibilidad: backlog
+  5-4-confirmar-un-valor-atípico: backlog
+  5-5-ver-brazo-postura-y-contexto-junto-al-valor: backlog
+  5-6-editar-o-eliminar-una-medición-con-confirmación: backlog
+  5-7-mostrar-el-aviso-de-no-sustitución-médica-en-la-medición: backlog
+  epic-5-retrospective: optional
+
+  epic-6: backlog
+  6-1-evaluar-la-librería-de-generación-de-pdf: backlog
+  6-2-ver-el-historial-unificado-con-filtros: backlog
+  6-3-ver-el-detalle-de-cualquier-registro-del-historial: backlog
+  6-4-generar-el-resumen-de-consulta-por-período: backlog
+  6-5-exportar-o-imprimir-el-resumen-sin-conexión: backlog
+  epic-6-retrospective: optional
