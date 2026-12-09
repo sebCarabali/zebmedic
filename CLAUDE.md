@@ -27,7 +27,7 @@ The authoritative commands are in `.github/workflows/ci.yml`.
 
 **OpenAPI contracts** (see AD-14 below)
 - Lint: `npx --yes @stoplight/spectral-cli@6 lint services/api/openapi.yaml apps/bff/openapi.yaml`
-- Regenerate the PWA client after changing the BFF contract: `npx --yes @openapitools/openapi-generator-cli@2 generate -i apps/bff/openapi.yaml -g typescript-fetch -o apps/web/src/app/api-client --skip-validate-spec`. CI fails if the committed client differs from the generated one, so commit the regenerated client with the contract change.
+- Regenerate the PWA client after changing the BFF contract: `npx --yes @openapitools/openapi-generator-cli@2 generate -i apps/bff/openapi.yaml -g typescript-fetch -t openapi-templates/typescript-fetch -o apps/web/src/app/api-client --skip-validate-spec`. The `-t` folder holds a patched `runtime.mustache` (adds `override` to `cause`, needed by the PWA's strict TypeScript); it needs Java 21 installed. CI fails if the committed client differs from the generated one, so commit the regenerated client with the contract change.
 
 **Docker**
 - Build an image from the repo root (the build context is always the root): `docker build -f docker/api.Dockerfile -t zebmedic-api:ci .` (same for `bff` and `web`).

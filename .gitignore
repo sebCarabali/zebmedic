@@ -29,6 +29,7 @@ obj/
 *.DotSettings.user
 .vs/
 TestResults/
+test-results/
 *.binlog
 launchSettings.json.bak
 
