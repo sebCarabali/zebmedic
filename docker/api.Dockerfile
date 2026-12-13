@@ -13,6 +13,10 @@ WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_RUNNING_IN_CONTAINER=true
 COPY --from=build /app/publish .
+# Aplica las correcciones de seguridad del sistema base (p. ej. CVE-2026-136270 en libc-bin) antes de bajar a usuario no root.
+RUN apt-get update \
+    && apt-get upgrade -y --only-upgrade libc-bin libc6 \
+    && rm -rf /var/lib/apt/lists/*
 USER app
 EXPOSE 8080
 # El healthcheck se valida desde fuera (job de CD) y desde docker-compose; la imagen runtime no incluye curl.
