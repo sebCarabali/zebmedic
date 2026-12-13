@@ -46,7 +46,7 @@ development_status:
   1-8-mantener-la-sesión-segura: backlog
   1-9-aislar-los-datos-de-cada-usuario: done
   1-10-instalar-la-pwa-en-el-teléfono: backlog
-  1-11-barra-inferior-de-cinco-destinos: backlog
+  1-11-barra-inferior-de-cinco-destinos: review
   1-12-tokens-de-diseño-y-modo-oscuro: review
   1-13-diseño-responsive-para-teléfono-tableta-y-escritorio: backlog
   epic-1-retrospective: optional
