@@ -1,0 +1,14 @@
+<nav class="barra" aria-label="Destinos principales">
+  <ul class="lista">
+    @for (destino of destinos; track destino.ruta) {
+      <li class="elemento">
+        <a
+          class="destino"
+          [routerLink]="['/', destino.ruta]"
+          routerLinkActive="activo"
+          ariaCurrentWhenActive="page"
+        >{{ destino.titulo }}</a>
+      </li>
+    }
+  </ul>
+</nav>

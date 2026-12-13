@@ -1,0 +1,6 @@
+.contenido {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  /* Deja espacio para que la barra fija no tape el contenido (56 px de barra + margen). */
+  padding-block: var(--space-5) calc(56px + var(--space-6));
+}
