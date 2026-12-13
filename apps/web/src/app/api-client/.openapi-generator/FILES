@@ -1,11 +1,15 @@
 apis/SesionApi.ts
 apis/SistemaApi.ts
 apis/index.ts
+docs/CredentialsRequest.md
+docs/ErrorResponse.md
 docs/HealthStatus.md
 docs/SesionApi.md
 docs/SessionState.md
 docs/SistemaApi.md
 index.ts
+models/CredentialsRequest.ts
+models/ErrorResponse.ts
 models/HealthStatus.ts
 models/SessionState.ts
 models/index.ts

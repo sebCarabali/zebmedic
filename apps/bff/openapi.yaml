@@ -1,13 +1,14 @@
 openapi: 3.0.3
 info:
   title: ZebMedic BFF
-  version: 0.2.0
+  version: 0.3.0
   description: >-
-    Contrato del BFF que consume la PWA (AD-14). Contrato de la épica 1 aprobado en la
-    historia 1.4: estado del servicio, estado de sesión y cierre de sesión. La sesión del
-    navegador se mantiene con una cookie HttpOnly; el BFF guarda los tokens en el servidor.
-    Las rutas no llevan prefijo de versión: un cambio incompatible se publica como un
-    endpoint nuevo y el anterior se conserva (AD-14).
+    Contrato del BFF que consume la PWA (AD-14). Contrato de la épica 1: estado del servicio,
+    estado de sesión, cierre de sesión y, desde la historia 1.6, registro e inicio de sesión con
+    email y contraseña. La sesión del navegador se mantiene con una cookie HttpOnly, Secure y
+    SameSite=Strict; el BFF guarda los tokens en el servidor. Las rutas no llevan prefijo de
+    versión: un cambio incompatible se publica como un endpoint nuevo y el anterior se conserva
+    (AD-14).
   contact:
     name: Equipo ZebMedic
 servers:
@@ -16,7 +17,7 @@ tags:
   - name: Sistema
     description: Estado del servicio.
   - name: Sesion
-    description: Estado y cierre de la sesión del navegador.
+    description: Registro, inicio, estado y cierre de la sesión del navegador.
 paths:
   /health:
     get:
@@ -31,6 +32,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
+  /auth/register:
+    post:
+      tags: [Sesion]
+      operationId: registerAccount
+      summary: Crea una cuenta con email y contraseña
+      description: >-
+        Crea la cuenta en la API y deja la sesión iniciada. El BFF guarda el token en el servidor
+        y responde con la cookie de sesión. Un email ya registrado responde 409 con un mensaje
+        que invita a iniciar sesión.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+      responses:
+        '201':
+          description: >-
+            Cuenta creada y sesión iniciada. Incluye la cookie `zm_sesion` (HttpOnly; Secure;
+            SameSite=Strict).
+          headers:
+            Set-Cookie:
+              description: Cookie de sesión del navegador. El valor es opaco y no es un token.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionState'
+        '400':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+  /auth/login:
+    post:
+      tags: [Sesion]
+      operationId: loginWithPassword
+      summary: Inicia sesión con email y contraseña
+      description: >-
+        Verifica las credenciales en la API. Con credenciales correctas responde con la misma
+        cookie de sesión que el inicio con Google. Un email o una contraseña incorrectos responden
+        401 con un mensaje genérico. Cinco intentos fallidos seguidos bloquean la cuenta 15
+        minutos [ASSUMPTION]: responde 429 con Retry-After en segundos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+      responses:
+        '200':
+          description: Sesión iniciada. Incluye la cookie `zm_sesion` (HttpOnly; Secure; SameSite=Strict).
+          headers:
+            Set-Cookie:
+              description: Cookie de sesión del navegador. El valor es opaco y no es un token.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionState'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '429':
+          description: Cuenta bloqueada temporalmente.
+          headers:
+            Retry-After:
+              description: Segundos hasta que se puede volver a intentar.
+              schema:
+                type: integer
+                example: 900
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          $ref: '#/components/responses/Error'
   /auth/session:
     get:
       tags: [Sesion]
@@ -60,6 +142,13 @@ paths:
         '204':
           description: Sesion cerrada. La cookie queda expirada.
 components:
+  responses:
+    Error:
+      description: Error con mensaje en español para la persona usuaria. No contiene datos de salud.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
   schemas:
     HealthStatus:
       type: object
@@ -83,3 +172,29 @@ components:
           format: uuid
           description: Identificador interno del usuario. Solo aparece cuando `authenticated` es true.
           example: 0190a5c2-7d1e-7b3a-9f00-1c2d3e4f5a6b
+    CredentialsRequest:
+      type: object
+      description: Email y contraseña. Solo viajan del navegador al BFF y del BFF a la API, por HTTPS.
+      required: [email, contrasena]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: persona@ejemplo.test
+        contrasena:
+          type: string
+          format: password
+          minLength: 10
+          example: clave-de-ejemplo-1
+    ErrorResponse:
+      type: object
+      description: Error del BFF. `message` está en español y no revela si el email existe.
+      required: [statusCode, message]
+      properties:
+        statusCode:
+          type: integer
+          example: 401
+        message:
+          type: string
+          example: El email o la contraseña no son correctos.
