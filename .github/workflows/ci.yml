@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
-  pull-requests: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,10 +30,16 @@ jobs:
           npx --yes @openapitools/openapi-generator-cli@2 generate \
             -i apps/bff/openapi.yaml -g typescript-fetch -t openapi-templates/typescript-fetch -o apps/web/src/app/api-client --skip-validate-spec
           git diff --exit-code -- apps/web/src/app/api-client
+          # git diff ignora archivos sin rastrear: falla si el generador creó alguno.
+          test -z "$(git status --porcelain --untracked-files=all -- apps/web/src/app/api-client)"
 
   api:
     name: API .NET 10
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     services:
       postgres:
         image: postgres:18
@@ -74,6 +78,10 @@ jobs:
   bff:
     name: BFF NestJS
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     defaults:
       run:
         working-directory: apps/bff
@@ -122,11 +130,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build api
-        run: docker build -f docker/api.Dockerfile -t zebmedic-api:ci .
+        run: docker build -f docker/api.Dockerfile -t zebmedic-api:ci -t zebmedic-api:${{ github.sha }} .
       - name: Build bff
-        run: docker build -f docker/bff.Dockerfile -t zebmedic-bff:ci .
+        run: docker build -f docker/bff.Dockerfile -t zebmedic-bff:ci -t zebmedic-bff:${{ github.sha }} .
       - name: Build web
-        run: docker build -f docker/web.Dockerfile -t zebmedic-web:ci .
+        run: docker build -f docker/web.Dockerfile -t zebmedic-web:ci -t zebmedic-web:${{ github.sha }} .
       - name: Escaneo de vulnerabilidades - api
         uses: aquasecurity/trivy-action@v0.36.0
         with:
