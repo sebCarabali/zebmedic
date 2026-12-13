@@ -1,12 +1,13 @@
 openapi: 3.0.3
 info:
   title: ZebMedic API
-  version: 0.2.0
+  version: 0.3.0
   description: >-
-    Contrato de la API .NET aprobado en la historia 1.4 (AD-14): estado del servicio, estado
-    del token de acceso y cierre de sesión. La API es la única fuente de verdad de usuarios y
-    tokens; el BFF la llama con el JWT de acceso. Las rutas no llevan prefijo de versión: un
-    cambio incompatible se publica como un endpoint nuevo y el anterior se conserva (AD-14).
+    Contrato de la API .NET (AD-14): estado del servicio, estado del token de acceso, cierre de
+    sesión y, desde la historia 1.6, registro e inicio de sesión con email y contraseña. La API
+    es la única fuente de verdad de usuarios y tokens; el BFF la llama con el JWT de acceso y la
+    contraseña nunca se guarda en claro. Las rutas no llevan prefijo de versión: un cambio
+    incompatible se publica como un endpoint nuevo y el anterior se conserva (AD-14).
   contact:
     name: Equipo ZebMedic
 servers:
@@ -15,7 +16,7 @@ tags:
   - name: Sistema
     description: Estado del servicio.
   - name: Autenticacion
-    description: Estado del token de acceso y cierre de sesión.
+    description: Registro, inicio de sesión, estado del token de acceso y cierre de sesión.
 paths:
   /health:
     get:
@@ -30,6 +31,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthStatus'
+  /auth/register:
+    post:
+      tags: [Autenticacion]
+      operationId: registerAccount
+      summary: Crea una cuenta con email y contraseña
+      description: >-
+        Crea la cuenta y devuelve un JWT de acceso: la sesión queda iniciada. La contraseña debe
+        tener al menos 10 caracteres [ASSUMPTION] y se guarda solo como hash de ASP.NET Core
+        Identity. Un email ya registrado responde 409 con un mensaje que invita a iniciar sesión,
+        sin datos de la cuenta existente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+      responses:
+        '201':
+          description: Cuenta creada. Sesión iniciada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResult'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /auth/login:
+    post:
+      tags: [Autenticacion]
+      operationId: loginWithPassword
+      summary: Inicia sesión con email y contraseña
+      description: >-
+        Verifica las credenciales. Un email o una contraseña incorrectos responden 401 con un
+        mensaje genérico que no indica cuál de los dos datos falló. Cinco intentos fallidos
+        seguidos bloquean la cuenta 15 minutos [ASSUMPTION]: mientras dure, responde 429 con la
+        cabecera Retry-After en segundos, aunque la contraseña sea correcta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredentialsRequest'
+      responses:
+        '200':
+          description: Credenciales correctas. Sesión iniciada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResult'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '429':
+          description: Cuenta bloqueada temporalmente.
+          headers:
+            Retry-After:
+              description: Segundos hasta que se puede volver a intentar.
+              schema:
+                type: integer
+                example: 900
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /auth/session:
     get:
       tags: [Autenticacion]
@@ -74,6 +139,12 @@ components:
   responses:
     Unauthorized:
       description: Token ausente, inválido o caducado.
+    Problem:
+      description: Error con mensaje en español para la persona usuaria. No contiene datos de salud.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
   schemas:
     HealthStatus:
       type: object
@@ -94,3 +165,53 @@ components:
           format: uuid
           description: Identificador interno del usuario (claim `sub` del JWT).
           example: 0190a5c2-7d1e-7b3a-9f00-1c2d3e4f5a6b
+    CredentialsRequest:
+      type: object
+      description: Email y contraseña. La contraseña viaja en claro solo hasta la API, por HTTPS.
+      required: [email, contrasena]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          example: persona@ejemplo.test
+        contrasena:
+          type: string
+          format: password
+          minLength: 10
+          example: clave-de-ejemplo-1
+    AuthResult:
+      type: object
+      description: >-
+        Resultado de registro o inicio de sesión. Lo consume solo el BFF, que guarda el token en
+        el servidor; el navegador recibe únicamente la cookie de sesión.
+      required: [accessToken, tokenType, expiresIn, userId]
+      properties:
+        accessToken:
+          type: string
+          description: JWT de acceso de vida corta firmado por la API.
+        tokenType:
+          type: string
+          enum: [Bearer]
+        expiresIn:
+          type: integer
+          description: Segundos hasta que caduca el token de acceso.
+          example: 900
+        userId:
+          type: string
+          format: uuid
+          description: Identificador interno del usuario (claim `sub`).
+          example: 0190a5c2-7d1e-7b3a-9f00-1c2d3e4f5a6b
+    Problem:
+      type: object
+      description: Formato ProblemDetails (RFC 9457). `detail` lleva el mensaje para la persona usuaria.
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+          example: Ya existe una cuenta con este email. Inicia sesión para continuar.
