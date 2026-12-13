@@ -1,5 +1,12 @@
-apis/DefaultApi.ts
+apis/SesionApi.ts
+apis/SistemaApi.ts
 apis/index.ts
-docs/DefaultApi.md
+docs/HealthStatus.md
+docs/SesionApi.md
+docs/SessionState.md
+docs/SistemaApi.md
 index.ts
+models/HealthStatus.ts
+models/SessionState.ts
+models/index.ts
 runtime.ts
