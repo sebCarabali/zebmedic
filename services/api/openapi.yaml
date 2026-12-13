@@ -1,15 +1,96 @@
 openapi: 3.0.3
 info:
   title: ZebMedic API
-  version: 0.1.0
-  description: Contrato de la API .NET. Contrato inicial de la épica 1 (AD-14); se amplía en la historia 1.4.
+  version: 0.2.0
+  description: >-
+    Contrato de la API .NET aprobado en la historia 1.4 (AD-14): estado del servicio, estado
+    del token de acceso y cierre de sesión. La API es la única fuente de verdad de usuarios y
+    tokens; el BFF la llama con el JWT de acceso. Las rutas no llevan prefijo de versión: un
+    cambio incompatible se publica como un endpoint nuevo y el anterior se conserva (AD-14).
+  contact:
+    name: Equipo ZebMedic
 servers:
   - url: http://localhost:8081
+tags:
+  - name: Sistema
+    description: Estado del servicio.
+  - name: Autenticacion
+    description: Estado del token de acceso y cierre de sesión.
 paths:
   /health:
     get:
+      tags: [Sistema]
       operationId: getHealth
       summary: Estado del servicio
+      description: Comprueba que la API está en marcha. No consulta la base de datos.
       responses:
         '200':
           description: El servicio responde.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+  /auth/session:
+    get:
+      tags: [Autenticacion]
+      operationId: getSession
+      summary: Estado del token de acceso
+      description: >-
+        Valida el JWT de acceso recibido y devuelve el usuario al que pertenece. Responde 401
+        si el token falta, es inválido o está caducado.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Token válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/logout:
+    post:
+      tags: [Autenticacion]
+      operationId: logout
+      summary: Cierra la sesión
+      description: >-
+        Revoca el refresh token rotado asociado al token de acceso. Repetir la llamada con un
+        token de acceso ya revocado responde 401.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Sesión revocada.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT de acceso de vida corta emitido por la API.
+  responses:
+    Unauthorized:
+      description: Token ausente, inválido o caducado.
+  schemas:
+    HealthStatus:
+      type: object
+      description: Resultado de la comprobación de salud. No contiene datos de salud.
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+          example: ok
+    SessionState:
+      type: object
+      description: Usuario del token de acceso. No incluye datos personales ni de salud.
+      required: [userId]
+      properties:
+        userId:
+          type: string
+          format: uuid
+          description: Identificador interno del usuario (claim `sub` del JWT).
+          example: 0190a5c2-7d1e-7b3a-9f00-1c2d3e4f5a6b
