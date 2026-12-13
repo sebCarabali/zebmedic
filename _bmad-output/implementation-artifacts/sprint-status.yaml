@@ -44,7 +44,7 @@ development_status:
   1-6-iniciar-sesión-con-email-y-contraseña: backlog
   1-7-vincular-cuenta-de-email-con-google: backlog
   1-8-mantener-la-sesión-segura: backlog
-  1-9-aislar-los-datos-de-cada-usuario: backlog
+  1-9-aislar-los-datos-de-cada-usuario: review
   1-10-instalar-la-pwa-en-el-teléfono: backlog
   1-11-barra-inferior-de-cinco-destinos: backlog
   1-12-tokens-de-diseño-y-modo-oscuro: backlog
