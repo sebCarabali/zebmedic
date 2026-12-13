@@ -1,1 +1,69 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Tokens de diseño de ZebMedic. Fuente: _bmad-output/planning-artifacts/ux-designs/ux-ZebMedic-2026-12-08/DESIGN.md
+ * Los colores de la app salen solo de estas variables. Las pruebas en src/app/theme/design-tokens.spec.ts
+ * leen este archivo y verifican contraste, tamaños y espaciado.
+ *
+ * Modo oscuro: sigue la preferencia del sistema (prefers-color-scheme). No hay control manual.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Color */
+  --color-surface-base: #F7F9FA;
+  --color-surface-raised: #FFFFFF;
+  --color-ink-primary: #1B2A33;
+  --color-ink-secondary: #4A5A63;
+  --color-ink-disabled: #8A979E;
+  --color-primary: #0B6E74;
+  --color-primary-on: #FFFFFF;
+  --color-border-hairline: #D9E1E5;
+  --color-status-pending: var(--color-ink-primary);
+  --color-status-done: var(--color-primary);
+  --color-status-attention: #7A4A00;
+
+  /* Tipografía */
+  --font-family-system: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-title: 24px;
+  --font-size-body: 18px;
+  --font-size-label: 16px;
+  --font-size-value: 40px;
+  --font-weight-body: 400;
+  --font-weight-label: 500;
+  --font-weight-title: 600;
+  --font-weight-value: 600;
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-surface-base: #11191D;
+    --color-surface-raised: #1A2429;
+    --color-ink-primary: #EEF3F5;
+    --color-ink-secondary: #B3C1C8;
+    --color-primary: #4FB8BE;
+  }
+}
+
+body {
+  margin: 0;
+  padding-inline: var(--space-4);
+  background: var(--color-surface-base);
+  color: var(--color-ink-primary);
+  font-family: var(--font-family-system);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+}
